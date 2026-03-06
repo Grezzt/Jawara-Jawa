@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+    /* Nusantara Solar-Pop Palette */
+    --color-coffee: #2D1E12;
+    --color-orange: #FF7F3F;
+    --color-maize: #FFC857;
+    --color-sand: #FFF5E4;
+    --color-maroon: #8B2E2E;
+
+    /* Semantic Aliases */
+    --color-primary: var(--color-orange);
+    --color-secondary: var(--color-maize);
+    --color-background: var(--color-coffee);
+    --color-surface: var(--color-sand);
+    --color-accent: var(--color-maroon);
+
+    --font-sans: var(--font-gilroy), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/* Global Cursor */
+body {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='6' fill='%23FF7F3F' stroke='%232D1E12' stroke-width='1.5'/></svg>") 12 12, auto;
+}
+
+/* Pointer Cursor */
+a, button, [role="button"], input[type="submit"], input[type="button"], input[type="reset"], label {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='8' fill='%23FFC857' stroke='%232D1E12' stroke-width='2'/></svg>") 12 12, pointer !important;
+}
+
+/* Global Button Style */
+button, [type='button'], [type='reset'], [type='submit'] {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='8' fill='%23FFC857' stroke='%232D1E12' stroke-width='2'/></svg>") 12 12, pointer !important;
+}
+
+.font-philosopher {
+  font-family: var(--font-philosopher);
+}
+
+@keyframes music-bar {
+  0%, 100% { height: 20%; }
+  50% { height: 100%; }
+}
+
+.animate-music-bar {
+  animation: music-bar 0.5s ease-in-out infinite alternate;
+}
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-100%); }
+}
+.animate-marquee {
+  animation: marquee 20s linear infinite;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+/* Custom Cursor for 3D Rotation */
+.cursor-rotate-horizontal {
+  cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23FF7F3F' stroke='%232D1E12' stroke-width='2'/><path d='M9 16h14M9 16l4-4M9 16l4 4M23 16l-4-4M23 16l-4 4' stroke='%23FFF5E4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") 16 16, ew-resize !important;
+}
+
+.cursor-rotate-horizontal canvas {
+  cursor: inherit !important;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #FF7F3F;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #FFC857;
+}
+
+/* Firefox */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #FF7F3F rgba(255, 255, 255, 0.1);
+}

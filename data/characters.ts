@@ -1,0 +1,23 @@
+// @/data/characters.ts
+export const characters = [
+  { latin: "HA", svgPath: "/jawa/HA.svg" },
+  { latin: "NA", svgPath: "/jawa/NA.svg" },
+  { latin: "CA", svgPath: "/jawa/CA.svg" },
+  { latin: "RA", svgPath: "/jawa/RA.svg" },
+  { latin: "KA", svgPath: "/jawa/KA.svg" },
+  { latin: "DA", svgPath: "/jawa/DA.svg" },
+  { latin: "TA", svgPath: "/jawa/TA.svg" },
+  { latin: "SA", svgPath: "/jawa/SA.svg" },
+  { latin: "WA", svgPath: "/jawa/WA.svg" },
+  { latin: "LA", svgPath: "/jawa/LA.svg" },
+  { latin: "PA", svgPath: "/jawa/PA.svg" },
+  { latin: "DHA", svgPath: "/jawa/DHA.svg" },
+  { latin: "JA", svgPath: "/jawa/JA.svg" },
+  { latin: "YA", svgPath: "/jawa/YA.svg" },
+  { latin: "NYA", svgPath: "/jawa/NYA.svg" },
+  { latin: "MA", svgPath: "/jawa/MA.svg" },
+  { latin: "GA", svgPath: "/jawa/GA.svg" },
+  { latin: "BA", svgPath: "/jawa/BA.svg" },
+  { latin: "THA", svgPath: "/jawa/THA.svg" },
+  { latin: "NGA", svgPath: "/jawa/NGA.svg" },
+];

@@ -1,0 +1,47 @@
+{
+  "name": "isojowo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome check",
+    "format": "biome format --write",
+    "clean": "rm -rf .next node_modules"
+  },
+  "dependencies": {
+    "@google-cloud/vertexai": "^1.10.0",
+    "@google/genai": "^1.31.0",
+    "@google/generative-ai": "^0.24.1",
+    "@gsap/react": "^2.1.2",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.4.2",
+    "@types/howler": "^2.2.12",
+    "@vercel/og": "^0.8.5",
+    "canvas": "^3.2.0",
+    "cloudinary": "^2.8.0",
+    "groq-sdk": "^0.37.0",
+    "gsap": "^3.13.0",
+    "howler": "^2.2.4",
+    "html2canvas": "^1.4.1",
+    "lucide-react": "^0.556.0",
+    "ml5": "0.12.2",
+    "mongoose": "^9.0.1",
+    "next": "^16.0.10",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "three": "^0.181.2",
+    "three-stdlib": "^2.36.1",
+    "zustand": "^5.0.9"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.2.0",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
