@@ -2,7 +2,7 @@
 import NavbarLanding from "@/components/NavbarLanding";
 import Footer from "@/components/Footer";
 import type { Metadata } from "next";
-import { Camera, PenTool, Brain, MessageSquare, Zap } from "lucide-react";
+import { Camera, PenTool, Brain, MessageSquare, Zap, SquareActivityIcon } from "lucide-react";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -50,6 +50,14 @@ const features = [
     gradient: "from-[#FF7F3F] to-[#FFC857]",
     href: "/flash-jowo",
     badge: "Smart Learning"
+  },
+  {
+    icon: SquareActivityIcon,
+    title: "Tanding Jowo",
+    description: "Rasakan keseruan PVP untuk menjadi jawara jawa",
+    gradient: "from-[#FF7F3F] to-[#FFC857]",
+    href: "/tanding-jowo",
+    badge: "PVP"
   }
 ];
 

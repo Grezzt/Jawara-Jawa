@@ -26,6 +26,7 @@ const Footer = () => {
                 <li><Link href="/auto-alus" className="hover:text-[#FF7F3F] transition-colors">Auto Alus</Link></li>
                 <li><Link href="/flash-jowo" className="hover:text-[#FF7F3F] transition-colors">Flash Jowo</Link></li>
                 <li><Link href="/tembang-macapat" className="hover:text-[#FF7F3F] transition-colors">Tembang Macapat</Link></li>
+                <li><Link href="/tanding-jowo" className="hover:text-[#FF7F3F] transition-colors">Tanding Jowo</Link></li>
               </ul>
             </div>
 

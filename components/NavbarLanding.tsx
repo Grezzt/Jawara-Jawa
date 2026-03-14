@@ -62,6 +62,7 @@ export default function NavbarLanding() {
               <Link href="/auto-alus" className="px-4 py-2 hover:bg-white/10 hover:text-[#FF7F3F] transition-colors text-sm">Auto Alus</Link>
               <Link href="/flash-jowo" className="px-4 py-2 hover:bg-white/10 hover:text-[#FF7F3F] transition-colors text-sm">Flash Jowo</Link>
               <Link href="/tembang-macapat" className="px-4 py-2 hover:bg-white/10 hover:text-[#FF7F3F] transition-colors text-sm">Tembang Macapat</Link>
+              <Link href="/tanding-jowo" className="px-4 py-2 hover:bg-white/10 hover:text-[#FF7F3F] transition-colors text-sm">Tanding Jowo</Link>
             </div>
           </div>
         </div>
@@ -107,6 +108,7 @@ export default function NavbarLanding() {
                     <Link href="/auto-alus" className="px-4 py-2 text-white/70 hover:text-[#FF7F3F] text-sm block">Auto Alus</Link>
                     <Link href="/flash-jowo" className="px-4 py-2 text-white/70 hover:text-[#FF7F3F] text-sm block">Flash Jowo</Link>
                     <Link href="/tembang-macapat" className="px-4 py-2 text-white/70 hover:text-[#FF7F3F] text-sm block">Tembang Macapat</Link>
+                    <Link href="/tanding-jowo" className="px-4 py-2 text-white/70 hover:text-[#FF7F3F] text-sm block"> Tanding Jowo</Link>
                 </div>
             </div>
         </div>
