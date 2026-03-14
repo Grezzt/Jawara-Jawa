@@ -1,12 +1,10 @@
 // @/app/api/njawi-look/[id]/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { mongoConnect } from "@/lib/mongoConnect";
-import NjawiLook from "@/models/NjawiLook";
+import { supabaseAdmin } from "@/lib/supabase";
 import {
     uploadToCloudinary,
     deleteFromCloudinary,
 } from "@/lib/cloudinary";
-import mongoose from "mongoose";
 
 /**
  * GET /api/njawi-look/[id]
@@ -17,24 +15,32 @@ export async function GET(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        await mongoConnect();
-
         const { id } = await params;
 
-        // Validate MongoDB ObjectId
-        if (!mongoose.Types.ObjectId.isValid(id)) {
+        if (!id || id.trim() === '') {
             return NextResponse.json(
-                { error: "Invalid ID format" },
+                { error: "Invalid ID" },
                 { status: 400 }
             );
         }
 
-        const entry = await NjawiLook.findById(id);
+        const { data: entry, error } = await supabaseAdmin
+            .from('njawi_look')
+            .select('*')
+            .eq('id', id)
+            .single();
 
-        if (!entry) {
+        if (error) {
+            if (error.code === 'PGRST116') {
+                return NextResponse.json(
+                    { error: "Entry not found" },
+                    { status: 404 }
+                );
+            }
+            console.error("Supabase fetch error:", error);
             return NextResponse.json(
-                { error: "Entry not found" },
-                { status: 404 }
+                { error: error.message || "Failed to fetch entry" },
+                { status: 500 }
             );
         }
 
@@ -60,14 +66,11 @@ export async function PUT(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        await mongoConnect();
-
         const { id } = await params;
 
-        // Validate MongoDB ObjectId
-        if (!mongoose.Types.ObjectId.isValid(id)) {
+        if (!id || id.trim() === '') {
             return NextResponse.json(
-                { error: "Invalid ID format" },
+                { error: "Invalid ID" },
                 { status: 400 }
             );
         }
@@ -77,8 +80,13 @@ export async function PUT(
         const imageFile = formData.get("image") as File | null;
 
         // Find existing entry
-        const existingEntry = await NjawiLook.findById(id);
-        if (!existingEntry) {
+        const { data: existingEntry, error: findError } = await supabaseAdmin
+            .from('njawi_look')
+            .select('*')
+            .eq('id', id)
+            .single();
+
+        if (findError || !existingEntry) {
             return NextResponse.json(
                 { error: "Entry not found" },
                 { status: 404 }
@@ -87,7 +95,12 @@ export async function PUT(
 
         // Check if new slug conflicts with another entry
         if (slug && slug !== existingEntry.slug) {
-            const duplicateSlug = await NjawiLook.findOne({ slug });
+            const { data: duplicateSlug } = await supabaseAdmin
+                .from('njawi_look')
+                .select('id')
+                .eq('slug', slug.toLowerCase().trim())
+                .single();
+
             if (duplicateSlug) {
                 return NextResponse.json(
                     { error: "Slug already exists" },
@@ -96,35 +109,42 @@ export async function PUT(
             }
         }
 
-        const updateData: any = {};
+        const updateData: Record<string, string> = {};
 
         // Update slug if provided
         if (slug) {
-            updateData.slug = slug;
+            updateData.slug = slug.toLowerCase().trim();
         }
 
         // Update image if provided
         if (imageFile) {
             // Delete old image from Cloudinary
-            await deleteFromCloudinary(existingEntry.image.publicId);
+            await deleteFromCloudinary(existingEntry.image_public_id);
 
             // Upload new image
             const bytes = await imageFile.arrayBuffer();
             const buffer = Buffer.from(bytes);
             const cloudinaryResult = await uploadToCloudinary(buffer);
 
-            updateData.image = {
-                url: cloudinaryResult.url,
-                publicId: cloudinaryResult.publicId,
-            };
+            updateData.image_url = cloudinaryResult.url;
+            updateData.image_public_id = cloudinaryResult.publicId;
         }
 
-        // Update entry
-        const updatedEntry = await NjawiLook.findByIdAndUpdate(
-            id,
-            updateData,
-            { new: true, runValidators: true }
-        );
+        // Update entry in Supabase
+        const { data: updatedEntry, error: updateError } = await supabaseAdmin
+            .from('njawi_look')
+            .update(updateData)
+            .eq('id', id)
+            .select()
+            .single();
+
+        if (updateError) {
+            console.error("Supabase update error:", updateError);
+            return NextResponse.json(
+                { error: updateError.message || "Failed to update entry" },
+                { status: 500 }
+            );
+        }
 
         return NextResponse.json({
             success: true,
@@ -148,21 +168,23 @@ export async function DELETE(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        await mongoConnect();
-
         const { id } = await params;
 
-        // Validate MongoDB ObjectId
-        if (!mongoose.Types.ObjectId.isValid(id)) {
+        if (!id || id.trim() === '') {
             return NextResponse.json(
-                { error: "Invalid ID format" },
+                { error: "Invalid ID" },
                 { status: 400 }
             );
         }
 
         // Find entry to get Cloudinary publicId
-        const entry = await NjawiLook.findById(id);
-        if (!entry) {
+        const { data: entry, error: findError } = await supabaseAdmin
+            .from('njawi_look')
+            .select('*')
+            .eq('id', id)
+            .single();
+
+        if (findError || !entry) {
             return NextResponse.json(
                 { error: "Entry not found" },
                 { status: 404 }
@@ -170,10 +192,21 @@ export async function DELETE(
         }
 
         // Delete image from Cloudinary
-        await deleteFromCloudinary(entry.image.publicId);
+        await deleteFromCloudinary(entry.image_public_id);
 
-        // Delete entry from database
-        await NjawiLook.findByIdAndDelete(id);
+        // Delete entry from Supabase
+        const { error: deleteError } = await supabaseAdmin
+            .from('njawi_look')
+            .delete()
+            .eq('id', id);
+
+        if (deleteError) {
+            console.error("Supabase delete error:", deleteError);
+            return NextResponse.json(
+                { error: deleteError.message || "Failed to delete entry" },
+                { status: 500 }
+            );
+        }
 
         return NextResponse.json({
             success: true,
