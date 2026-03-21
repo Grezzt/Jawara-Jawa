@@ -1,8 +1,8 @@
-# IsoJowo - Architecture Diagram
+# JawaraJawa - Architecture Diagram
 
 ## System Overview
 
-IsoJowo adalah platform pembelajaran bahasa Jawa berbasis web yang menggunakan Next.js 16 dengan berbagai fitur interaktif dan AI-powered.
+JawaraJawa adalah platform pembelajaran bahasa Jawa berbasis web yang menggunakan Next.js 16 dengan berbagai fitur interaktif dan AI-powered.
 
 ---
 

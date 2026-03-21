@@ -6,8 +6,8 @@ import { Camera, PenTool, Brain, MessageSquare, Zap, SquareActivityIcon } from "
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Fitur - IsoJowo",
-  description: "Jelajahi semua fitur IsoJowo untuk belajar bahasa dan budaya Jawa dengan cara yang seru dan interaktif.",
+  title: "Fitur - JawaraJawa",
+  description: "Jelajahi semua fitur JawaraJawa untuk belajar bahasa dan budaya Jawa dengan cara yang seru dan interaktif.",
 };
 
 const features = [
@@ -85,7 +85,7 @@ const FeaturesPage = () => {
             </span>
           </div>
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold font-philosopher text-[#2D1E12] mb-6">
-            Semua <span className="text-[#FF7F3F] underline decoration-wavy decoration-4 underline-offset-8">Fitur</span> IsoJowo
+            Semua <span className="text-[#FF7F3F] underline decoration-wavy decoration-4 underline-offset-8">Fitur</span> JawaraJawa
           </h1>
           <p className="text-xl md:text-2xl text-[#2D1E12]/80 max-w-2xl mx-auto font-medium leading-relaxed">
             Platform all-in-one buat kamu yang pengen belajar budaya Jawa dengan cara yang seru, modern, dan anti-boring!

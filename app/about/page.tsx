@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 import Image from "next/image";
 import { ArrowUpRight, Sparkles, Gamepad2, BrainCircuit, Heart } from "lucide-react";
 
-const AboutIsoJowoPage = () => {
+const AboutJawaraJawaPage = () => {
   return (
     <div className="bg-[#FFF5E4] min-h-screen font-sans text-[#2D1E12] selection:bg-[#FF7F3F] selection:text-white">
       <NavbarLanding />
@@ -57,7 +57,7 @@ const AboutIsoJowoPage = () => {
             <div className="md:col-span-2 bg-white rounded-[2rem] p-8 md:p-12 border-2 border-[#2D1E12] shadow-[8px_8px_0px_0px_#2D1E12] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[4px_4px_0px_0px_#2D1E12] transition-all">
               <h2 className="text-4xl font-bold mb-6 font-philosopher">Misi Kami</h2>
               <p className="text-lg md:text-xl leading-relaxed opacity-90">
-                IsoJowo lahir karena kita gamau Bahasa Jawa cuma jadi kenangan. Kita pengen bikin belajar Bahasa Jawa itu se-asik scroll TikTok, se-addictive main game, dan se-canggih AI masa kini.
+                JawaraJawa lahir karena kita gamau Bahasa Jawa cuma jadi kenangan. Kita pengen bikin belajar Bahasa Jawa itu se-asik scroll TikTok, se-addictive main game, dan se-canggih AI masa kini.
               </p>
               <div className="mt-8 flex gap-4">
                 <div className="px-6 py-3 bg-[#FFC857] rounded-xl font-bold border border-[#2D1E12] flex items-center gap-2 shadow-[4px_4px_0px_0px_#2D1E12]">
@@ -106,7 +106,7 @@ const AboutIsoJowoPage = () => {
 
             <Image
               src="https://res.cloudinary.com/dqhuvu22u/image/upload/f_webp/v1765557480/jawir/Gemini_Generated_Image_au9b7gau9b7gau9b_1_o8x51s.png"
-              alt="Tim IsoJowo"
+              alt="Tim JawaraJawa"
               fill
               className="object-contain object-bottom z-10 transition-transform duration-700 group-hover/container:scale-105"
             />
@@ -158,4 +158,4 @@ const AboutIsoJowoPage = () => {
   );
 };
 
-export default AboutIsoJowoPage;
+export default AboutJawaraJawaPage;

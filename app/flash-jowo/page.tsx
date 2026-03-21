@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 export const metadata = {
-  title: "Flashcard Random - IsoJowo",
+  title: "Flashcard Random - JawaraJawa",
   description: "Latihan kosakata bahasa Jawa dengan flashcard interaktif.",
 };
 

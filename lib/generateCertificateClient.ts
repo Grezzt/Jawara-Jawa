@@ -212,7 +212,7 @@ export async function generateCertificateClient(data: CertificateClientData): Pr
                 ctx.textAlign = 'center';
                 ctx.fillText('_________________', width / 2 - 300, 1050);
                 ctx.font = '18px Arial, sans-serif';
-                ctx.fillText('IsoJowo Platform', width / 2 - 300, 1080);
+                ctx.fillText('JawaraJawa Platform', width / 2 - 300, 1080);
                 ctx.font = '14px Arial, sans-serif';
                 ctx.fillStyle = '#2D1E12';
                 ctx.fillText('Platform Belajar Bahasa Jawa', width / 2 - 300, 1100);

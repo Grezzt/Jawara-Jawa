@@ -609,7 +609,7 @@ const JavaneseVocabularyQuizPage = () => {
                   </div>
                   <div className="text-center">
                     <div className="w-32 border-b-2 border-[#2D1E12] mb-2"></div>
-                    <p className="text-sm font-bold text-[#2D1E12]">IsoJowo</p>
+                    <p className="text-sm font-bold text-[#2D1E12]">JawaraJawa</p>
                     <p className="text-xs text-[#2D1E12]/60">Platform Belajar Bahasa Jawa</p>
                   </div>
                 </div>

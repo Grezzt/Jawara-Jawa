@@ -209,7 +209,7 @@ export async function generateCertificate(data: CertificateData): Promise<string
     ctx.textAlign = 'center';
     ctx.fillText('_________________', width / 2 - 300, 1050);
     ctx.font = '18px Arial';
-    ctx.fillText('IsoJowo Platform', width / 2 - 300, 1080);
+    ctx.fillText('JawaraJawa Platform', width / 2 - 300, 1080);
     ctx.font = '14px Arial';
     ctx.fillText('Platform Belajar Bahasa Jawa', width / 2 - 300, 1100);
 

@@ -36,7 +36,7 @@ export default function NavbarLanding() {
   return (
     <nav className="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-50 bg-[#2D1E12]/90 backdrop-blur-md border border-[#FF7F3F]/30 rounded-full px-6 py-3 flex items-center justify-between shadow-lg">
       <Link href="/" className="text-2xl font-bold text-white font-philosopher">
-        IsoJowo
+        JawaraJawa
       </Link>
 
       {/* Desktop Menu */}

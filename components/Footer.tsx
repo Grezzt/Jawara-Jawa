@@ -8,7 +8,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-16">
           {/* Brand Section */}
           <div className="md:col-span-5 lg:col-span-4">
-            <h2 className="text-3xl font-bold text-white mb-4 font-philosopher">IsoJowo</h2>
+            <h2 className="text-3xl font-bold text-white mb-4 font-philosopher">JawaraJawa</h2>
             <p className="text-[#FFF5E4]/60 leading-relaxed max-w-sm">
               Platform belajar bahasa Jawa modern yang menggabungkan teknologi AI dengan kearifan lokal. Lestarikan budaya dengan cara yang menyenangkan.
             </p>
@@ -42,7 +42,7 @@ const Footer = () => {
 
         {/* Bottom Section */}
         <div className="pt-8 border-t border-[#FF7F3F]/20 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-[#FFF5E4]/40">
-          <p>&copy; {new Date().getFullYear()} IsoJowo. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} JawaraJawa. All rights reserved.</p>
           <div className="flex gap-8">
             <a href="#" className="hover:text-surface/60 transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-surface/60 transition-colors">Terms of Service</a>

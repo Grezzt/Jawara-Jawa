@@ -102,7 +102,7 @@ export default function WhyLearnSection() {
         <h2 className="text-4xl md:text-6xl font-bold text-[#2D1E12] mb-4 font-philosopher">
           Kenapa Harus{" "}
           <span className="text-[#FF7F3F] underline decoration-wavy decoration-2 underline-offset-8">
-            IsoJowo?
+            JawaraJawa?
           </span>
         </h2>
         <p className="text-[#2D1E12]/80 text-xl font-medium">

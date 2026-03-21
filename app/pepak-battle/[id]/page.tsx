@@ -58,7 +58,7 @@ const CertificateDetailPage = () => {
         if (certificateData?.gambarSertifikasi.url) {
             const link = document.createElement("a");
             link.href = certificateData.gambarSertifikasi.url;
-            link.download = `Sertifikat-${certificateData.nama.replace(/\s+/g, '-')}-IsoJowo.png`;
+            link.download = `Sertifikat-${certificateData.nama.replace(/\s+/g, '-')}-JawaraJawa.png`;
             link.target = "_blank";
             link.click();
         }
