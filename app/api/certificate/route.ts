@@ -1,7 +1,6 @@
 // @/app/api/certificate/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { mongoConnect } from "@/lib/mongoConnect";
-import Certificate from "@/models/Certificate";
+import { supabaseAdmin } from "@/lib/supabase";
 import { uploadBase64ToCloudinary } from "@/lib/cloudinary";
 import { generateCertificate } from "@/lib/generateCertificate";
 
@@ -11,8 +10,6 @@ import { generateCertificate } from "@/lib/generateCertificate";
  */
 export async function POST(req: NextRequest) {
     try {
-        await mongoConnect();
-
         const body = await req.json();
         const { nama } = body;
 
@@ -33,14 +30,24 @@ export async function POST(req: NextRequest) {
             'isojowo/certificates'
         );
 
-        // Create database entry
-        const newCertificate = await Certificate.create({
-            nama: nama.trim(),
-            gambarSertifikasi: {
-                url: cloudinaryResult.url,
-                public_id: cloudinaryResult.publicId,
-            },
-        });
+        // Create database entry via Supabase
+        const { data: newCertificate, error } = await supabaseAdmin
+            .from('certificates')
+            .insert({
+                nama: nama.trim(),
+                gambar_url: cloudinaryResult.url,
+                gambar_public_id: cloudinaryResult.publicId,
+            })
+            .select()
+            .single();
+
+        if (error) {
+            console.error("Supabase insert error:", error);
+            return NextResponse.json(
+                { error: error.message || "Failed to save certificate" },
+                { status: 500 }
+            );
+        }
 
         return NextResponse.json({
             success: true,
@@ -65,14 +72,23 @@ export async function POST(req: NextRequest) {
  */
 export async function GET() {
     try {
-        await mongoConnect();
+        const { data: certificates, error } = await supabaseAdmin
+            .from('certificates')
+            .select('*')
+            .order('created_at', { ascending: false });
 
-        const certificates = await Certificate.find({}).sort({ createdAt: -1 });
+        if (error) {
+            console.error("Supabase fetch error:", error);
+            return NextResponse.json(
+                { error: error.message || "Failed to fetch certificates" },
+                { status: 500 }
+            );
+        }
 
         return NextResponse.json({
             success: true,
-            count: certificates.length,
-            data: certificates,
+            count: certificates?.length ?? 0,
+            data: certificates ?? [],
         });
     } catch (error: any) {
         console.error("Error fetching certificates:", error);

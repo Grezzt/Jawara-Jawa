@@ -1,38 +1,7 @@
-import { Schema, model, models, Document } from 'mongoose';
+// @/models/Certificate.ts
+// ⚠️ FILE INI SUDAH DEPRECATED — MIGRASI KE SUPABASE
+// Gunakan types dari @/types/database.ts sebagai gantinya:
+//   import type { Certificate, CertificateInsert } from '@/types/database';
 
-export interface ICertificate extends Document {
-    nama: string;
-    gambarSertifikasi: {
-        url: string;
-        public_id: string;
-    };
-    createdAt: Date;
-    updatedAt: Date;
-}
-
-const CertificateSchema = new Schema<ICertificate>(
-    {
-        nama: {
-            type: String,
-            required: true,
-            trim: true,
-        },
-        gambarSertifikasi: {
-            url: {
-                type: String,
-                required: true,
-            },
-            public_id: {
-                type: String,
-                required: true,
-            },
-        },
-    },
-    {
-        timestamps: true,
-    }
-);
-
-const Certificate = models.Certificate || model<ICertificate>('Certificate', CertificateSchema);
-
-export default Certificate;
+// Re-export untuk backward compatibility selama transisi
+export type { Certificate as ICertificate } from '@/types/database';

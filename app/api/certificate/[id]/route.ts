@@ -1,8 +1,6 @@
 // @/app/api/certificate/[id]/route.ts
 import { NextRequest, NextResponse } from "next/server";
-import { mongoConnect } from "@/lib/mongoConnect";
-import Certificate from "@/models/Certificate";
-import mongoose from "mongoose";
+import { supabaseAdmin } from "@/lib/supabase";
 
 /**
  * GET /api/certificate/[id]
@@ -13,24 +11,33 @@ export async function GET(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        await mongoConnect();
-
         const { id } = await params;
 
-        // Validate MongoDB ObjectId
-        if (!mongoose.Types.ObjectId.isValid(id)) {
+        // Basic UUID format check
+        if (!id || id.trim() === '') {
             return NextResponse.json(
-                { error: "Invalid ID format" },
+                { error: "Invalid ID" },
                 { status: 400 }
             );
         }
 
-        const certificate = await Certificate.findById(id);
+        const { data: certificate, error } = await supabaseAdmin
+            .from('certificates')
+            .select('*')
+            .eq('id', id)
+            .single();
 
-        if (!certificate) {
+        if (error) {
+            if (error.code === 'PGRST116') {
+                return NextResponse.json(
+                    { error: "Certificate not found" },
+                    { status: 404 }
+                );
+            }
+            console.error("Supabase fetch error:", error);
             return NextResponse.json(
-                { error: "Certificate not found" },
-                { status: 404 }
+                { error: error.message || "Failed to fetch certificate" },
+                { status: 500 }
             );
         }
 
