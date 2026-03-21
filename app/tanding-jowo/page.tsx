@@ -5,6 +5,9 @@ import { useState, useEffect, useCallback } from "react";
 import NavbarLanding from "@/components/NavbarLanding";
 import Footer from "@/components/Footer";
 import { useMultiplayerGame } from "@/hooks/useMultiplayerGame";
+import { useAuth } from "@/hooks/useAuth";
+import { useAuthStore } from "@/store/authStore";
+import dynamic from "next/dynamic";
 import ModeSelectScreen from "./ModeSelectScreen";
 import PlayingScreen from "./PlayingScreen";
 import MultiplayerScreen from "./MultiplayerScreen";
@@ -13,24 +16,18 @@ import {
   QUESTIONS, TOTAL_QUESTIONS, TIME_PER_QUESTION,
   shuffle, type GameMode, type GamePhase, type PlayerState,
 } from "./gameData";
-import { supabase } from "@/lib/supabase";
+
+const AuthModal = dynamic(() => import("@/components/auth/AuthModal"), { ssr: false });
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function TandingJowoPage() {
   // ── Auth ────────────────────────────────────────────────────────────────
-  const [userId, setUserId] = useState<string | null>(null);
-  const [displayName, setDisplayName] = useState("Kamu");
+  const { user, profile, loading: authLoading, displayName, userId, isGuest } = useAuth();
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      const user = data?.session?.user;
-      if (user) {
-        setUserId(user.id);
-        setDisplayName(user.user_metadata?.display_name || user.email?.split("@")[0] || "Kamu");
-      }
-    });
-  }, []);
+  // Local auth modal state (for multiplayer gate)
+  const [showMultiplayerAuth, setShowMultiplayerAuth] = useState(false);
+  const [pendingMultiplayer, setPendingMultiplayer] = useState(false);
 
   // ── Game state ───────────────────────────────────────────────────────────
   const [phase, setPhase] = useState<GamePhase>("mode-select");
@@ -65,17 +62,43 @@ export default function TandingJowoPage() {
     ]);
   }, []);
 
+  // ─── When auth completes after pending multiplayer join ───────────────
+  useEffect(() => {
+    if (pendingMultiplayer && (user || isGuest) && !authLoading) {
+      setPendingMultiplayer(false);
+      setShowMultiplayerAuth(false);
+      startMultiplayer();
+    }
+  }, [user, isGuest, authLoading, pendingMultiplayer]);
+
+  function startMultiplayer() {
+    setMode("multiplayer");
+    setPhase("countdown");
+    mpConnect(displayName);
+  }
+
   // ─── Mode Select → Start ──────────────────────────────────────────────
   function handleSelectMode(selectedMode: GameMode) {
     setMode(selectedMode);
     if (selectedMode === "multiplayer") {
-      setPhase("countdown"); // will show multiplayer waiting UI
-      mpConnect(displayName);
+      // Gate multiplayer: need to be logged in (real user or guest)
+      if (!user && !isGuest) {
+        setPendingMultiplayer(true);
+        setShowMultiplayerAuth(true);
+      } else {
+        startMultiplayer();
+      }
     } else {
       initGame();
       setCountdown(3);
       setPhase("countdown");
     }
+  }
+
+  // ─── Auth modal success ────────────────────────────────────────────────
+  function handleAuthSuccess() {
+    // User now logged in, pendingMultiplayer effect handles the rest
+    setShowMultiplayerAuth(false);
   }
 
   // ─── Countdown ────────────────────────────────────────────────────────
@@ -144,7 +167,6 @@ export default function TandingJowoPage() {
       return updated;
     });
 
-    // Trigger bot answer for AI mode
     if (mode === "ai" && botThinkTime === null) {
       setBotThinkTime(500 + Math.random() * 3000);
     }
@@ -152,7 +174,6 @@ export default function TandingJowoPage() {
     setTimeout(() => {
       if (qIndex + 1 >= TOTAL_QUESTIONS) {
         setPhase("result");
-        // Save match after done
         setTimeout(() => {
           const updatedScore = isCorrect ? players[0].score + 1 : players[0].score;
           const oppScore = players[1].score;
@@ -218,6 +239,15 @@ export default function TandingJowoPage() {
   return (
     <>
       <NavbarLanding />
+
+      {/* Multiplayer Auth Gate Modal */}
+      {showMultiplayerAuth && (
+        <AuthModal
+          onClose={() => { setShowMultiplayerAuth(false); setPendingMultiplayer(false); }}
+          onSuccess={handleAuthSuccess}
+          context="multiplayer"
+        />
+      )}
 
       {/* Mode Select */}
       {phase === "mode-select" && (

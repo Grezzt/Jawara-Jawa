@@ -5,10 +5,11 @@
 import { useState, useEffect } from "react";
 import {
   Trophy, Swords, Shield, Crown, Users, Star, Zap,
-  Timer, History, ChevronRight, Bot, Loader2, Medal
+  Timer, History, ChevronRight, Bot, Loader2, Medal, User
 } from "lucide-react";
 import type { GameMode, LeaderboardItem, MatchHistoryItem } from "./gameData";
 import { getModeLabel, getResultLabel, getResultColor } from "./gameData";
+import { useAuth } from "@/hooks/useAuth";
 
 interface ModeSelectScreenProps {
   onSelectMode: (mode: GameMode) => void;
@@ -18,6 +19,7 @@ interface ModeSelectScreenProps {
 type LobbyTab = "modes" | "leaderboard" | "history";
 
 export default function ModeSelectScreen({ onSelectMode, userId }: ModeSelectScreenProps) {
+  const { profile, displayName, isGuest, user } = useAuth();
   const [tab, setTab] = useState<LobbyTab>("modes");
   const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
   const [history, setHistory] = useState<MatchHistoryItem[]>([]);
@@ -83,6 +85,9 @@ export default function ModeSelectScreen({ onSelectMode, userId }: ModeSelectScr
     },
   ];
 
+  const avatarUrl = profile?.avatar_url;
+  const initials = displayName.charAt(0).toUpperCase();
+
   return (
     <div className="min-h-screen bg-[#FFF5E4] text-[#2D1E12] font-sans">
       {/* Background */}
@@ -90,6 +95,25 @@ export default function ModeSelectScreen({ onSelectMode, userId }: ModeSelectScr
         className="fixed inset-0 opacity-10 pointer-events-none"
         style={{ backgroundImage: "radial-gradient(#2D1E12 1px, transparent 1px)", backgroundSize: "24px 24px" }}
       />
+
+      {/* User identity badge (visible during game lobby) */}
+      {user && (
+        <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 bg-[#2D1E12] text-white px-4 py-2.5 rounded-full border-2 border-[#FF7F3F] shadow-[4px_4px_0px_0px_#FF7F3F]">
+          <div className="w-7 h-7 rounded-full overflow-hidden border border-[#FF7F3F] flex-shrink-0">
+            {avatarUrl ? (
+              <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-[#FF7F3F] to-[#FFC857] flex items-center justify-center text-[#2D1E12] font-bold text-xs">
+                {initials}
+              </div>
+            )}
+          </div>
+          <div className="leading-tight">
+            <p className="font-bold text-sm">{displayName}</p>
+            {isGuest && <p className="text-[#FFC857] text-[10px] font-medium">Mode Tamu</p>}
+          </div>
+        </div>
+      )}
 
       <div className="container mx-auto px-4 py-32 relative z-10 max-w-5xl">
         {/* Header */}
