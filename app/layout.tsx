@@ -14,13 +14,13 @@ const philosopher = Philosopher({
 });
 
 export const metadata: Metadata = {
-  title: "IsoJowo - Belajar Aksara Jawa",
+  title: "Jawara Jawa - Belajar Aksara Jawa",
   description: "Belajar aksara Jawa dengan mudah dan menyenangkan",
   keywords:
     "Aksara Jawa, Hanacaraka, Javanese script, Indonesian culture, traditional writing, language learning",
-  authors: [{ name: "Alie Pratama" }],
+  authors: [{ name: "Fardila Bintang Adinata | Andhika Prasetyo | Satria Ridho Eksobar" }],
   openGraph: {
-    title: "IsoJowo - Belajar Aksara Jawa",
+    title: "Jawara Jawa - Belajar Aksara Jawa",
     description: "Discover the beauty of traditional Javanese script",
     type: "website",
   },

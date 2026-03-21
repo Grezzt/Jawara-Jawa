@@ -2,7 +2,7 @@
 export const contributors = [
   {
     id: 1,
-    name: "Alie Pratama",
+    name: "Fardila Bintang Adinata",
     image: "/profile-1.webp",
     university: "Universitas Teknologi Yogyakarta",
     contributions: ["Frontend Development", "AI Development"],
@@ -15,7 +15,7 @@ export const contributors = [
   },
   {
     id: 2,
-    name: "Ridho Ardiansyah",
+    name: "Andhika Prasetyo",
     image: "/profile-2.webp",
     university: "Universitas Teknologi Yogyakarta",
     contributions: ["UI Design", "UX Research"],
@@ -28,7 +28,7 @@ export const contributors = [
   },
   {
     id: 3,
-    name: "Zakki Farian",
+    name: "Satria Ridho Eksobar",
     image: "/profile-3.webp",
     university: "Universitas Teknologi Yogyakarta",
     contributions: ["AI Development", "UX Research"],

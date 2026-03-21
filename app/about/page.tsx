@@ -114,7 +114,7 @@ const AboutIsoJowoPage = () => {
             {/* Person 1 - Left (Alie) */}
             <div className="absolute bottom-[20%] left-[2%] md:left-[15%] z-20 group">
               <div className="bg-white px-3 py-2 md:px-6 md:py-3 rounded-xl md:rounded-2xl border-2 border-[#2D1E12] shadow-[2px_2px_0px_0px_#2D1E12] md:shadow-[4px_4px_0px_0px_#2D1E12] group-hover:-translate-y-2 group-hover:shadow-[4px_4px_0px_0px_#2D1E12] md:group-hover:shadow-[6px_6px_0px_0px_#2D1E12] transition-all cursor-pointer">
-                <h3 className="font-bold text-xs md:text-lg whitespace-nowrap">Alie Pratama</h3>
+                <h3 className="font-bold text-xs md:text-lg whitespace-nowrap">Fardila Bintang Adinata</h3>
                 <p className="text-[#FF7F3F] text-[10px] md:text-xs font-bold uppercase tracking-wider">AI Developer</p>
               </div>
               {/* Speech Bubble */}
@@ -127,7 +127,7 @@ const AboutIsoJowoPage = () => {
             {/* Person 2 - Center (Restu) */}
             <div className="absolute bottom-[10%] left-1/2 -translate-x-1/2 z-20 group">
               <div className="bg-white px-3 py-2 md:px-6 md:py-3 rounded-xl md:rounded-2xl border-2 border-[#2D1E12] shadow-[2px_2px_0px_0px_#2D1E12] md:shadow-[4px_4px_0px_0px_#2D1E12] group-hover:-translate-y-2 group-hover:shadow-[4px_4px_0px_0px_#2D1E12] md:group-hover:shadow-[6px_6px_0px_0px_#2D1E12] transition-all cursor-pointer">
-                <h3 className="font-bold text-xs md:text-lg whitespace-nowrap">Restu Sofyan</h3>
+                <h3 className="font-bold text-xs md:text-lg whitespace-nowrap">Andhika Prasetyo</h3>
                 <p className="text-[#FF7F3F] text-[10px] md:text-xs font-bold uppercase tracking-wider">UI UX Designer</p>
               </div>
               {/* Speech Bubble */}
@@ -140,7 +140,7 @@ const AboutIsoJowoPage = () => {
             {/* Person 3 - Right (Yogawan) */}
             <div className="absolute bottom-[20%] right-[2%] md:right-[15%] z-20 group">
               <div className="bg-white px-3 py-2 md:px-6 md:py-3 rounded-xl md:rounded-2xl border-2 border-[#2D1E12] shadow-[2px_2px_0px_0px_#2D1E12] md:shadow-[4px_4px_0px_0px_#2D1E12] group-hover:-translate-y-2 group-hover:shadow-[4px_4px_0px_0px_#2D1E12] md:group-hover:shadow-[6px_6px_0px_0px_#2D1E12] transition-all cursor-pointer">
-                <h3 className="font-bold text-xs md:text-lg whitespace-nowrap">Yogawan Aditya</h3>
+                <h3 className="font-bold text-xs md:text-lg whitespace-nowrap">Satria Ridho Eksobar</h3>
                 <p className="text-[#FF7F3F] text-[10px] md:text-xs font-bold uppercase tracking-wider">Front End Engineer</p>
               </div>
               {/* Speech Bubble */}
