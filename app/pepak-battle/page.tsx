@@ -5,18 +5,23 @@ import Footer from "@/components/Footer";
 import { Trophy, Zap, Target, Brain, CheckCircle2, XCircle, Settings, Play, ArrowLeft, Shuffle, Award, Download } from "lucide-react";
 import { useQuizStore, ALL_QUESTION_TYPES } from "@/store/quizStore";
 import CertificateModal from "@/components/CertificateModal";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { generateCertificateClient, downloadCertificate } from "@/lib/generateCertificateClient";
+import { useAuth } from "@/hooks/useAuth";
 
 const JavaneseVocabularyQuizPage = () => {
   const router = useRouter();
+  const { user, profile, userId, loading: authLoading } = useAuth();
+  
   const [showCertificateModal, setShowCertificateModal] = useState(false);
   const [isSavingCertificate, setIsSavingCertificate] = useState(false);
   const [certificateBase64, setCertificateBase64] = useState<string>('');
   const [showCertificatePreview, setShowCertificatePreview] = useState(false);
   const [showNameModal, setShowNameModal] = useState(false);
   const [participantName, setParticipantName] = useState('');
+  const [isSavingGameResult, setIsSavingGameResult] = useState(false);
+  const [gameResultSaved, setGameResultSaved] = useState(false);
   const certificateRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -130,6 +135,81 @@ const JavaneseVocabularyQuizPage = () => {
       setIsSavingCertificate(false);
     }
   };
+
+  // ─ Save Game Result to Database ──────────────────────────────────────────────
+  const saveGameResult = async () => {
+    // Only save if user is authenticated (not guest)
+    if (!userId || !user) {
+      console.log('[Game Result] User is guest or not authenticated - not saving');
+      return;
+    }
+
+    if (gameResultSaved) {
+      console.log('[Game Result] Already saved - preventing duplicate');
+      return;
+    }
+
+    setIsSavingGameResult(true);
+
+    try {
+      const response = await fetch('/api/pepak-battle/save-result', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          user_id: userId,
+          score,
+          total_questions: quizQuestions.length,
+          difficulty: 'normal', // Bisa disesuaikan dengan difficulty selection jika ada
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('[Game Result] Error response:', errorData);
+        // Don't throw - let it fail gracefully
+      } else {
+        const result = await response.json();
+        console.log('[Game Result] Game result saved:', result);
+        setGameResultSaved(true);
+
+        // Trigger update jawara title check
+        try {
+          const jawaraResponse = await fetch('/api/pepak-battle/update-jawara', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${process.env.NEXT_PUBLIC_API_SECRET || 'default-secret'}`,
+            },
+          });
+
+          if (jawaraResponse.ok) {
+            const jawaraResult = await jawaraResponse.json();
+            console.log('[Game Result] Jawara title updated:', jawaraResult);
+          }
+        } catch (err) {
+          console.log('[Game Result] Jawara update is optional, failed silently:', err);
+        }
+      }
+    } catch (error) {
+      console.error('[Game Result] Error saving game result:', error);
+      // Fail gracefully - don't break the UI
+    } finally {
+      setIsSavingGameResult(false);
+    }
+  };
+
+  // ─ Effect: Save Game Result When Quiz is Completed ────────────────────────────
+  useEffect(() => {
+    if (showResult && !gameResultSaved && !authLoading && user) {
+      // Small delay to ensure UI is rendered first
+      const timer = setTimeout(() => {
+        saveGameResult();
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [showResult, gameResultSaved, authLoading, user]);
 
   // Setup Screen
   if (!isSetupComplete) {
@@ -453,6 +533,18 @@ const JavaneseVocabularyQuizPage = () => {
                   }
                 </p>
               </div>
+
+              {/* Game Result Saved Message */}
+              {user && (
+                <div className="mb-8 p-4 bg-green-100 border-4 border-green-500 rounded-2xl">
+                  <p className="text-green-800 font-bold">
+                    ✓ Hasil permainan disimpan di leaderboard!
+                  </p>
+                  {isSavingGameResult && (
+                    <p className="text-green-700 text-sm mt-1">Sedang menyimpan data...</p>
+                  )}
+                </div>
+              )}
 
               <div className="flex gap-4 justify-center flex-wrap">
                 {isCertificationMode ? (

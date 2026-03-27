@@ -76,6 +76,16 @@ Buka **SQL Editor** di dashboard Supabase, kemudian jalankan file SQL **secara b
 | 8 | `008_seed_kosakata.sql` | *(Opsional)* Seed 49 kosakata |
 | 9 | `008b_seed_kosakata_audio.sql` | *(Opsional)* Seed 196 audio |
 | 10 | `009_seed_musik.sql` | *(Opsional)* Seed data musik |
+| 11 | `010_create_profiles.sql` | Buat tabel profiles + auth trigger |
+| 12 | `011_create_tanding_jowo.sql` | Buat tabel tanding jowo |
+| 13 | `012_create_liga_mingguan.sql` | Buat tabel liga mingguan |
+| 14 | `013_create_leaderboards_views.sql` | Buat views untuk leaderboard |
+| 15 | `014_create_tanding_history.sql` | Buat tabel history tanding jowo |
+| 16 | `015_auth_username_setup.sql` | Setup username input saat signup |
+| 17 | `016_create_pepak_battle_history.sql` | **BARU** - Pepak battle history & basic leaderboard (tanpa title) |
+| 18 | `017_add_title_to_profiles.sql` | **BARU** - Tambah kolom title untuk Jawara Jawa |
+| 19 | `019_create_increment_xp_function.sql` | **BARU** - Create RPC function increment_user_xp |
+| 20 | `020_update_leaderboards_with_title.sql` | **BARU** - Update leaderboards dengan title (Pepak + Tanding) |
 
 **Cara menjalankan di SQL Editor:**
 1. Buka **SQL Editor** (ikon terminal di sidebar kiri)
@@ -86,7 +96,45 @@ Buka **SQL Editor** di dashboard Supabase, kemudian jalankan file SQL **secara b
 
 > 📝 **Catatan:** File 008, 008b, dan 009 adalah **opsional**. Data kosakata dan musik juga sudah tersedia secara statis di `data/kosaKataJawa.ts` dan `data/music.ts` — tidak perlu dimigrasi ke database jika tidak ingin.
 
-### 5. Install Dependencies
+---
+
+## 👑 Jawara Jawa Title System (v2.0)
+
+**NEW:** Sistem gelar "Jawara Jawa" untuk pemain terbaik di Pepak Battle dan Tanding Jowo!
+
+### Dependencies & Migration Order
+Untuk mengaktifkan fitur ini, pastikan migrate **dalam urutan ini**:
+
+```
+016_create_pepak_battle_history.sql    (Pepak Battle history - NO title yet)
+  ↓ Requires 010 (profiles)
+  
+017_add_title_to_profiles.sql          (Tambah kolom title ke profiles!)
+  ↓ Requires 010
+  
+019_create_increment_xp_function.sql   (RPC function untuk XP)
+  ↓ Can run anytime after 010
+  
+020_update_leaderboards_with_title.sql (Update BOTH leaderboards dengan title)
+  ↓ Requires 016 + 017 + 014 (tanding_match_history)
+```
+
+### Urutan Eksekusi di Supabase
+1. Run 016 (Pepak Battle history) → ✅ OK, no title column needed
+2. Run 017 (Add title column)    → ✅ OK, adds title to profiles
+3. Run 019 (XP function)         → ✅ OK, helper function
+4. Run 020 (Update views)        → ✅ OK, now title exists!
+
+> ⚠️ **PENTING:** Jangan jalankan 020 sebelum 017! Migration 017 harus selesai dulu agar kolom title tersedia.
+
+### Fitur
+- 🏆 **Leaderboard Otomatis**: Top players di Pepak Battle dan Tanding Jowo
+- 👑 **Title "Jawara Jawa"**: Diberikan ke player dengan wins terbanyak
+- 💾 **Game History**: Semua game disimpan ke database (hanya untuk login users)
+- ⚡ **XP System**: Earn XP setiap bermain, ada bonus untuk win/perfect score
+- 🎯 **Title Display**: Gelar ditampilkan di profile dan leaderboard
+
+---
 
 ```bash
 npm install

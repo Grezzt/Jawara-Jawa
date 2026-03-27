@@ -24,6 +24,7 @@ export default function ModeSelectScreen({ onSelectMode, userId }: ModeSelectScr
   const [leaderboard, setLeaderboard] = useState<LeaderboardItem[]>([]);
   const [history, setHistory] = useState<MatchHistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [selectedMatch, setSelectedMatch] = useState<MatchHistoryItem | null>(null);
 
   useEffect(() => {
     if (tab === "leaderboard") fetchLeaderboard();
@@ -98,7 +99,7 @@ export default function ModeSelectScreen({ onSelectMode, userId }: ModeSelectScr
 
       {/* User identity badge (visible during game lobby) */}
       {user && (
-        <div className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 bg-[#2D1E12] text-white px-4 py-2.5 rounded-full border-2 border-[#FF7F3F] shadow-[4px_4px_0px_0px_#FF7F3F]">
+        <div className="fixed bottom-6 right-6 z-20 flex items-center gap-2.5 bg-[#2D1E12] text-white px-4 py-2.5 rounded-full border-2 border-[#FF7F3F] shadow-[4px_4px_0px_0px_#FF7F3F]">
           <div className="w-7 h-7 rounded-full overflow-hidden border border-[#FF7F3F] flex-shrink-0">
             {avatarUrl ? (
               <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
@@ -231,8 +232,15 @@ export default function ModeSelectScreen({ onSelectMode, userId }: ModeSelectScr
                         : <Shield size={18} className="text-white" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-bold text-[#2D1E12] truncate">{player.display_name || player.username}</p>
-                      <p className="text-xs text-[#2D1E12]/50">{player.total_matches} match · {player.win_rate ?? 0}% win rate</p>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-bold text-[#2D1E12] truncate">{player.display_name || player.username}</p>
+                        {player.title && (
+                          <span className="inline-block px-2 py-1 bg-gradient-to-r from-[#FFD700] to-[#FFC857] text-[#2D1E12] text-xs font-bold rounded-full border-2 border-[#2D1E12] shadow-[2px_2px_0px_0px_#2D1E12]">
+                            {player.title} 👑
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#2D1E12]/50 mt-1">{player.total_matches} match · {player.win_rate ?? 0}% win rate</p>
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-[#FF7F3F]">{player.total_wins} 🏆</p>
@@ -269,31 +277,50 @@ export default function ModeSelectScreen({ onSelectMode, userId }: ModeSelectScr
               </div>
             ) : (
               <div className="divide-y divide-[#2D1E12]/10">
-                {history.map((item) => (
-                  <div key={item.id} className="flex items-center gap-4 px-8 py-4 hover:bg-[#FFF5E4] transition-colors">
-                    <div className={`w-10 h-10 rounded-full border-2 border-[#2D1E12] flex items-center justify-center flex-shrink-0 ${
-                      item.mode === "ai" ? "bg-[#FFC857]" : item.mode === "solo" ? "bg-blue-100" : "bg-green-100"
-                    }`}>
-                      {item.mode === "ai" ? <Bot size={18} className="text-[#2D1E12]" /> :
-                       item.mode === "solo" ? <Zap size={18} className="text-blue-600" /> :
-                       <Users size={18} className="text-green-600" />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-[#2D1E12]">{getModeLabel(item.mode)}</p>
-                      <p className="text-xs text-[#2D1E12]/50">
-                        {new Date(item.played_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
-                      </p>
-                    </div>
-                    <div className="text-center">
-                      <p className="font-bold text-[#2D1E12]">{item.score}/{item.total_questions}</p>
-                      <p className="text-xs text-[#2D1E12]/50">skor</p>
-                    </div>
-                    <div className="text-right min-w-[80px]">
-                      <p className={`font-bold text-sm ${getResultColor(item.result)}`}>{getResultLabel(item.result)}</p>
-                      <p className="text-xs text-[#FFC857] font-medium">+{item.xp_earned} XP</p>
-                    </div>
-                  </div>
-                ))}
+                {history.map((item) => {
+                  const scoreDiff = item.score - item.opponent_score;
+                  const isDraw = scoreDiff === 0;
+                  const isWin = scoreDiff > 0;
+                  
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setSelectedMatch(item)}
+                      className="w-full text-left flex items-center gap-4 px-8 py-4 hover:bg-[#FFF5E4] transition-colors group"
+                    >
+                      <div className={`w-10 h-10 rounded-full border-2 border-[#2D1E12] flex items-center justify-center flex-shrink-0 ${
+                        item.mode === "ai" ? "bg-[#FFC857]" : item.mode === "solo" ? "bg-blue-100" : "bg-green-100"
+                      }`}>
+                        {item.mode === "ai" ? <Bot size={18} className="text-[#2D1E12]" /> :
+                         item.mode === "solo" ? <Zap size={18} className="text-blue-600" /> :
+                         <Users size={18} className="text-green-600" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-[#2D1E12]">{getModeLabel(item.mode)}</p>
+                        <p className="text-xs text-[#2D1E12]/50">
+                          {new Date(item.played_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+                        </p>
+                      </div>
+                      <div className="text-center">
+                        <p className="font-bold text-[#2D1E12]">{item.score}/{item.total_questions}</p>
+                        <p className="text-xs text-[#2D1E12]/50">skormu</p>
+                      </div>
+                      <div className="text-center">
+                        <p className={`font-bold text-sm ${isWin ? "text-green-600" : isDraw ? "text-amber-600" : "text-red-500"}`}>
+                          {isDraw ? "=" : isWin ? "+" : "-"}{Math.abs(scoreDiff)}
+                        </p>
+                        <p className="text-xs text-[#2D1E12]/50">selisih</p>
+                      </div>
+                      <div className="text-right min-w-[80px]">
+                        <p className={`font-bold text-sm ${getResultColor(item.result)}`}>{getResultLabel(item.result)}</p>
+                        <p className="text-xs text-[#FFC857] font-medium">+{item.xp_earned} XP</p>
+                      </div>
+                      <div className="text-[#2D1E12]/30 group-hover:text-[#2D1E12] transition-colors">
+                        <ChevronRight size={20} />
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -318,6 +345,115 @@ export default function ModeSelectScreen({ onSelectMode, userId }: ModeSelectScr
           </div>
         )}
       </div>
+
+      {/* Match Detail Modal */}
+      {selectedMatch && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center p-4">
+          <div className="bg-white w-full max-w-md rounded-[2rem] border-4 border-[#2D1E12] shadow-[8px_8px_0px_0px_#2D1E12] max-h-[90vh] overflow-y-auto">
+            {/* Header */}
+            <div className="bg-[#2D1E12] px-6 py-5 flex items-center justify-between sticky top-0 z-10">
+              <div className="flex items-center gap-2">
+                {selectedMatch.mode === "ai" ? <Bot size={20} className="text-[#FFC857]" /> :
+                 selectedMatch.mode === "solo" ? <Zap size={20} className="text-blue-400" /> :
+                 <Users size={20} className="text-green-400" />}
+                <h3 className="font-bold text-white font-philosopher">{getModeLabel(selectedMatch.mode)}</h3>
+              </div>
+              <button
+                onClick={() => setSelectedMatch(null)}
+                className="text-white hover:bg-[#FF7F3F] p-2 rounded-lg transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-6 space-y-6">
+              {/* Scores Comparison */}
+              <div className="grid grid-cols-2 gap-4">
+                {/* Your Score */}
+                <div className="bg-blue-50 rounded-2xl border-2 border-blue-200 p-4 text-center">
+                  <p className="text-xs text-blue-600 font-semibold mb-1 uppercase">Skormu</p>
+                  <p className="text-4xl font-bold text-blue-600">{selectedMatch.score}</p>
+                  <p className="text-xs text-blue-500 mt-1">dari {selectedMatch.total_questions} soal</p>
+                </div>
+
+                {/* Opponent Score */}
+                <div className="bg-amber-50 rounded-2xl border-2 border-amber-200 p-4 text-center">
+                  <p className="text-xs text-amber-600 font-semibold mb-1 uppercase">Lawan</p>
+                  <p className="text-4xl font-bold text-amber-600">{selectedMatch.opponent_score}</p>
+                  <p className="text-xs text-amber-500 mt-1">dari {selectedMatch.total_questions} soal</p>
+                </div>
+              </div>
+
+              {/* Score Differential Highlight */}
+              <div className={`rounded-2xl border-3 p-4 text-center font-bold ${
+                selectedMatch.score > selectedMatch.opponent_score 
+                  ? "bg-green-100 border-green-400 text-green-700"
+                  : selectedMatch.score === selectedMatch.opponent_score
+                    ? "bg-amber-100 border-amber-400 text-amber-700"
+                    : "bg-red-100 border-red-400 text-red-700"
+              }`}>
+                <p className="text-sm opacity-75 mb-1">PERBEDAAN SKOR</p>
+                <p className="text-3xl">
+                  {selectedMatch.score === selectedMatch.opponent_score
+                    ? "≈ SERI"
+                    : selectedMatch.score > selectedMatch.opponent_score
+                      ? `+${selectedMatch.score - selectedMatch.opponent_score} (MENANG)`
+                      : `${selectedMatch.score - selectedMatch.opponent_score} (KALAH)`}
+                </p>
+              </div>
+
+              {/* Match Result & XP */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-[#FFF5E4] rounded-xl border-2 border-[#2D1E12] p-3 text-center">
+                  <p className="text-xs text-[#2D1E12]/50 font-semibold mb-1">HASIL</p>
+                  <p className={`font-bold text-lg ${getResultColor(selectedMatch.result)}`}>
+                    {getResultLabel(selectedMatch.result)}
+                  </p>
+                </div>
+                <div className="bg-[#FFC857]/20 rounded-xl border-2 border-[#FFC857] p-3 text-center">
+                  <p className="text-xs text-[#2D1E12]/50 font-semibold mb-1">XP EARNED</p>
+                  <p className="font-bold text-lg text-[#FFC857]">+{selectedMatch.xp_earned}</p>
+                </div>
+              </div>
+
+              {/* Match Info */}
+              <div className="border-t-2 border-[#2D1E12]/10 pt-4 space-y-2">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-[#2D1E12]/60">Tanggal & Waktu</span>
+                  <span className="font-semibold text-[#2D1E12]">
+                    {new Date(selectedMatch.played_at).toLocaleDateString("id-ID", { 
+                      day: "numeric", 
+                      month: "short", 
+                      year: "numeric", 
+                      hour: "2-digit", 
+                      minute: "2-digit" 
+                    })}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-[#2D1E12]/60">Mode Bermain</span>
+                  <span className="font-semibold text-[#2D1E12]">{getModeLabel(selectedMatch.mode)}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-[#2D1E12]/60">Akurasi Jawaban</span>
+                  <span className="font-semibold text-[#2D1E12]">
+                    {Math.round((selectedMatch.score / selectedMatch.total_questions) * 100)}%
+                  </span>
+                </div>
+              </div>
+
+              {/* Close Button */}
+              <button
+                onClick={() => setSelectedMatch(null)}
+                className="w-full bg-[#FF7F3F] hover:bg-[#FF6D2F] text-white font-bold py-3 rounded-xl border-2 border-[#2D1E12] shadow-[4px_4px_0px_0px_#2D1E12] transition-all active:shadow-none active:translate-x-1 active:translate-y-1"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

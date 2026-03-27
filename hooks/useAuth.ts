@@ -98,9 +98,6 @@ export function useAuth() {
         setProfile(null);
       } else {
         setProfile(data as UserProfile);
-        if (!data.username && data.provider === "google") {
-          setShowUsernameSetup(true);
-        }
       }
     } finally {
       setLoading(false);

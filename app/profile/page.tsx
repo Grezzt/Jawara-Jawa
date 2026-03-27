@@ -154,7 +154,7 @@ export default function ProfilePage() {
         />
 
         <div className="max-w-2xl mx-auto relative z-10">
-          {/* Header */}
+          {/* ── Header ─────────────────────────────────── */}
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-x-2 px-4 py-2 bg-[#FFC857] border-2 border-[#2D1E12] shadow-[4px_4px_0px_0px_#2D1E12] rounded-full mb-6">
               <User size={16} className="text-[#2D1E12]" />
@@ -163,7 +163,16 @@ export default function ProfilePage() {
             <h1 className="text-4xl md:text-5xl font-bold font-philosopher text-[#2D1E12] mb-2">
               Profil <span className="text-[#FF7F3F]">Kamu</span>
             </h1>
-            <p className="text-[#2D1E12]/60">Perbarui info profilmu untuk ditampilkan saat bertanding</p>
+            {profile?.title && (
+              <div className="mt-4 inline-block">
+                <div className="px-6 py-2 bg-gradient-to-r from-[#FFD700] to-[#FFC857] border-3 border-[#2D1E12] rounded-full shadow-[4px_4px_0px_0px_#2D1E12]">
+                  <p className="text-xl font-bold text-[#2D1E12]">
+                    👑 {profile.title} 👑
+                  </p>
+                </div>
+              </div>
+            )}
+            <p className="text-[#2D1E12]/60 mt-4">Perbarui info profilmu untuk ditampilkan saat bertanding</p>
           </div>
 
           {/* ── Avatar Card ─────────────────────────────────── */}

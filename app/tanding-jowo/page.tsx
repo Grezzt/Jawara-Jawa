@@ -196,7 +196,7 @@ export default function TandingJowoPage() {
 
   async function saveMatch(matchMode: string, score: number, oppScore: number, result: string) {
     try {
-      await fetch("/api/tanding/save-match", {
+      const response = await fetch("/api/tanding/save-match", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -208,8 +208,28 @@ export default function TandingJowoPage() {
           result,
         }),
       });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.saved) {
+          // Trigger update Jawara title check
+          try {
+            await fetch("/api/tanding/update-jawara", {
+              method: "POST",
+              headers: { 
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${process.env.NEXT_PUBLIC_API_SECRET || 'default-secret'}`,
+              },
+            });
+          } catch (err) {
+            // Jawara update is optional, fail silently
+            console.log("[Jawara Update] Optional update failed:", err);
+          }
+        }
+      }
     } catch (e) {
       // Non-blocking: ignore errors
+      console.log("[Save Match] Error:", e);
     }
   }
 

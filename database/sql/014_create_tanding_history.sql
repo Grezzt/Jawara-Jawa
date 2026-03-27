@@ -32,18 +32,21 @@ CREATE INDEX IF NOT EXISTS idx_tanding_history_mode
 ALTER TABLE tanding_match_history ENABLE ROW LEVEL SECURITY;
 
 -- User hanya bisa lihat histori sendiri
+DROP POLICY IF EXISTS "tanding_history_select_own" ON tanding_match_history;
 CREATE POLICY "tanding_history_select_own" 
     ON tanding_match_history FOR SELECT 
     TO authenticated 
     USING (auth.uid() = user_id);
 
 -- User bisa insert histori sendiri
+DROP POLICY IF EXISTS "tanding_history_insert_own" ON tanding_match_history;
 CREATE POLICY "tanding_history_insert_own" 
     ON tanding_match_history FOR INSERT 
     TO authenticated 
     WITH CHECK (auth.uid() = user_id);
 
 -- Service role bisa semua (untuk multiplayer server-side)
+DROP POLICY IF EXISTS "tanding_history_service_all" ON tanding_match_history;
 CREATE POLICY "tanding_history_service_all" 
     ON tanding_match_history FOR ALL 
     TO service_role 
@@ -51,28 +54,32 @@ CREATE POLICY "tanding_history_service_all"
 
 -- ─────────────────────────────────────────
 -- VIEW: tanding_leaderboard
--- Top pemain berdasarkan total win di Tanding Jowo
+-- Top pemain berdasarkan total win di Tanding Jowo (MULTIPLAYER MODE ONLY)
+-- Solo dan AI modes disimpan di history tapi tidak masuk leaderboard
 -- ─────────────────────────────────────────
-CREATE OR REPLACE VIEW tanding_leaderboard AS
+DROP VIEW IF EXISTS tanding_leaderboard CASCADE;
+
+CREATE VIEW tanding_leaderboard AS
 SELECT 
     h.user_id,
     p.username,
     p.display_name,
     p.avatar_url,
-    COUNT(*) FILTER (WHERE h.result = 'win') AS total_wins,
-    COUNT(*) FILTER (WHERE h.result = 'loss') AS total_losses,
-    COUNT(*) FILTER (WHERE h.result = 'draw') AS total_draws,
-    COUNT(*) AS total_matches,
-    SUM(h.xp_earned) AS total_xp_from_tanding,
+    COUNT(*) FILTER (WHERE h.result = 'win' AND h.mode = 'multiplayer') AS total_wins,
+    COUNT(*) FILTER (WHERE h.result = 'loss' AND h.mode = 'multiplayer') AS total_losses,
+    COUNT(*) FILTER (WHERE h.result = 'draw' AND h.mode = 'multiplayer') AS total_draws,
+    COUNT(*) FILTER (WHERE h.mode = 'multiplayer') AS total_matches,
+    SUM(h.xp_earned) FILTER (WHERE h.mode = 'multiplayer') AS total_xp_from_tanding,
     ROUND(
-        COUNT(*) FILTER (WHERE h.result = 'win')::NUMERIC / 
-        NULLIF(COUNT(*) FILTER (WHERE h.mode != 'solo'), 0) * 100, 
+        COUNT(*) FILTER (WHERE h.result = 'win' AND h.mode = 'multiplayer')::NUMERIC / 
+        NULLIF(COUNT(*) FILTER (WHERE h.mode = 'multiplayer'), 0) * 100, 
         1
     ) AS win_rate,
-    RANK() OVER (ORDER BY COUNT(*) FILTER (WHERE h.result = 'win') DESC, SUM(h.xp_earned) DESC) AS rank
+    RANK() OVER (ORDER BY COUNT(*) FILTER (WHERE h.result = 'win' AND h.mode = 'multiplayer') DESC, SUM(h.xp_earned) FILTER (WHERE h.mode = 'multiplayer') DESC) AS rank
 FROM 
     tanding_match_history h
 JOIN profiles p ON h.user_id = p.id
+WHERE h.mode = 'multiplayer'
 GROUP BY 
     h.user_id, p.username, p.display_name, p.avatar_url
 ORDER BY 
